@@ -837,15 +837,16 @@
 
             <div class="tab-pane" id="tabSheet">
                 <div class="helper-box">
-                    <strong>ربط صور العروض فقط بملف Google Sheets:</strong><br>
-                    1. أنشئ عمودين فقط بالترتيب: <b>اسم المنتج | رابط الصورة</b>.<br>
+                    <strong>ربط صور المنتجات فقط عبر Google Sheets:</strong><br>
+                    1. استخدم عمودين فقط: <b>اسم المنتج | رابط الصورة</b>.<br>
                     2. يجب أن يطابق اسم المنتج الاسم الموجود في عروض البرنامج.<br>
-                    3. ارفع الصور على الإنترنت كرابط صورة قابل للعرض، ثم ضع الرابط في العمود الثاني.<br>
-                    4. من <b>ملف ← مشاركة ← النشر على الويب</b> اختر ورقة الصور وصيغة <b>CSV</b> ثم انسخ الرابط.
+                    3. انشر ورقة الصور بصيغة <b>CSV</b>، والصق رابط النشر هنا.<br>
+                    <b>تنبيه:</b> الأسعار والخصومات والشارات تظل محفوظة داخل البرنامج ولا تُقرأ من Google Sheets.
                 </div>
                 <div class="form-group">
                     <label>رابط Google Sheet (صيغة CSV)</label>
                     <input type="url" id="googleSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv">
+                    <div id="sheetSyncMessage" style="font-size:12px;color:#607d8b;margin-top:7px;">سيتم جلب الصور فقط ومطابقتها بأسماء المنتجات.</div>
                 </div>
                 <div class="form-group">
                     <label>رقم واتساب الإدارة / الخط الساخن</label>
@@ -886,7 +887,7 @@
         const DEFAULT_DATA = {
             mainPhone: "201001661731",
             adminPass: "2026",
-            googleSheetUrl: "",
+            googleSheetUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSz2KCCmjTGvM0u3s8VSpdYo0TfQvtwUnW4cxmmmUc9Qget3_VLekx-UMYithryocUWI8C84jPvn8qr/pub?gid=421730010&single=true&output=csv",
             offers: [
                 {
                     badge: "خصم 25%",
@@ -945,6 +946,9 @@
         } catch (e) {
             appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
         }
+        // Keep older saved program data, but supply the published image-sheet URL if it was not configured before.
+        if (!appData.googleSheetUrl) appData.googleSheetUrl = DEFAULT_DATA.googleSheetUrl;
+
         let userGPSLink = "";
         let hasRxSelected = false;
 
@@ -968,74 +972,100 @@
             if (passInp) passInp.value = appData.adminPass || "2026";
         }
 
-        async function fetchOffersFromGoogleSheet(url) {
-            const badgeEl = document.getElementById('sheetSyncBadge');
-            if (!url) {
-                if (badgeEl) badgeEl.style.display = "none";
-                return;
-            }
-            try {
-                const response = await fetch(url, { cache: "no-store" });
-                if (!response.ok) throw new Error("تعذر تحميل ملف CSV: " + response.status);
-                const csvText = await response.text();
-                const rows = parseCSV(csvText);
-                const normalizeName = value => (value || "").toString().trim().replace(/\s+/g, " ").toLocaleLowerCase('ar');
-                const imageMap = new Map();
-
-                // Google Sheets columns: Product Name, Image URL
-                for (let i = 1; i < rows.length; i++) {
-                    const productName = (rows[i][0] || "").trim();
-                    let imageUrl = (rows[i][1] || "").trim();
-                    if (!productName || !imageUrl) continue;
-                    // Convert common Google Drive share links to viewable image URLs.
-                    const driveMatch = imageUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-                    if (driveMatch) imageUrl = "https://drive.google.com/uc?export=view&id=" + driveMatch[1];
-                    imageMap.set(normalizeName(productName), imageUrl);
-                }
-
-                let matched = 0;
-                appData.offers = (appData.offers || []).map(offer => {
-                    const sheetImage = imageMap.get(normalizeName(offer.title));
-                    if (sheetImage) {
-                        matched++;
-                        return { ...offer, image: sheetImage };
-                    }
-                    return offer; // Keep the original program image if no matching row exists.
-                });
-                renderOffers();
-                if (badgeEl) {
-                    badgeEl.style.display = "inline-block";
-                    badgeEl.textContent = "تم تحميل الصور: " + matched;
-                }
-                console.log("Google Sheets image sync:", matched, "images matched");
-            } catch (err) {
-                console.error("Google Sheets image sync error:", err);
-                if (badgeEl) {
-                    badgeEl.style.display = "inline-block";
-                    badgeEl.textContent = "تعذر تحميل الصور من Google Sheets";
-                }
-            }
+        function normalizeProductName(value) {
+            return String(value || "")
+                .trim()
+                .toLowerCase()
+                .replace(/[\u064B-\u065F\u0670]/g, "")
+                .replace(/[إأآٱ]/g, "ا")
+                .replace(/ى/g, "ي")
+                .replace(/ة/g, "ه")
+                .replace(/[ـ]/g, "")
+                .replace(/[^\p{L}\p{N}]+/gu, " ")
+                .replace(/\s+/g, " ")
+                .trim();
         }
 
         function parseCSV(text) {
             const rows = [];
-            let row = [], cell = "", inQuotes = false;
+            let row = [];
+            let cell = "";
+            let quoted = false;
             for (let i = 0; i < text.length; i++) {
                 const ch = text[i];
                 if (ch === '"') {
-                    if (inQuotes && text[i + 1] === '"') { cell += '"'; i++; }
-                    else inQuotes = !inQuotes;
-                } else if (ch === ',' && !inQuotes) {
+                    if (quoted && text[i + 1] === '"') {
+                        cell += '"';
+                        i++;
+                    } else quoted = !quoted;
+                } else if (ch === ',' && !quoted) {
                     row.push(cell); cell = "";
-                } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+                } else if ((ch === '\n' || ch === '\r') && !quoted) {
                     if (ch === '\r' && text[i + 1] === '\n') i++;
-                    row.push(cell); rows.push(row); row = []; cell = "";
-                } else {
-                    cell += ch;
-                }
+                    row.push(cell);
+                    if (row.some(v => String(v).trim() !== "")) rows.push(row);
+                    row = []; cell = "";
+                } else cell += ch;
             }
-            if (cell.length || row.length) { row.push(cell); rows.push(row); }
+            row.push(cell);
+            if (row.some(v => String(v).trim() !== "")) rows.push(row);
             return rows;
+        }
+
+        function normalizeImageUrl(rawUrl) {
+            const value = String(rawUrl || "").trim();
+            if (!/^https?:\/\//i.test(value)) return "";
+            const driveMatch = value.match(/drive\.google\.com\/file\/d\/([^/]+)/i) ||
+                               value.match(/[?&]id=([^&]+)/i);
+            if (/drive\.google\.com/i.test(value) && driveMatch) {
+                return "https://drive.google.com/uc?export=view&id=" + driveMatch[1];
+            }
+            return value;
+        }
+
+        async function fetchOffersFromGoogleSheet(url) {
+            const messageEl = document.getElementById("sheetSyncMessage");
+            const badgeEl = document.getElementById("sheetSyncBadge");
+            if (!url) {
+                if (messageEl) messageEl.textContent = "لم يتم تحديد رابط Google Sheets.";
+                return { ok: false, count: 0 };
+            }
+            if (messageEl) messageEl.textContent = "⏳ جاري تحميل روابط الصور ومطابقتها...";
+            try {
+                const response = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                const rows = parseCSV(await response.text());
+                if (!rows.length) throw new Error("ملف CSV فارغ أو غير مقروء.");
+
+                // Two columns only: product name, image URL. Never replace program offer data.
+                const imageByName = new Map();
+                for (let i = 1; i < rows.length; i++) {
+                    const key = normalizeProductName(rows[i][0] || "");
+                    const imageUrl = normalizeImageUrl(rows[i][1] || "");
+                    if (key && imageUrl) imageByName.set(key, imageUrl);
+                }
+
+                let matched = 0;
+                (appData.offers || []).forEach(offer => {
+                    const imageUrl = imageByName.get(normalizeProductName(offer.title)) || "";
+                    offer.sheetImage = imageUrl;
+                    if (imageUrl) matched++;
+                });
+
+                if (badgeEl) badgeEl.style.display = matched ? "inline-block" : "none";
+                if (messageEl) {
+                    messageEl.textContent = matched
+                        ? `✅ تم تحميل ${matched} صورة ومطابقتها مع عروض البرنامج. الأسعار والخصومات لم تتغير.`
+                        : "تم الاتصال بالجدول، لكن لم يتم العثور على صور مطابقة. راجع أسماء المنتجات وروابط الصور.";
+                }
+                renderOffers();
+                return { ok: true, count: matched };
+            } catch (err) {
+                console.warn("Google Sheets image sync error:", err);
+                if (messageEl) messageEl.textContent =
+                    "تعذر تحميل الصور. تأكد من نشر الورقة بصيغة CSV وأن روابط الصور متاحة. وقد يمنع المتصفح الاتصال عند فتح HTML محليًا (CORS).";
+                return { ok: false, count: 0, error: err };
+            }
         }
 
         function renderOffers() {
@@ -1046,8 +1076,10 @@
                 return;
             }
             container.innerHTML = appData.offers.map((o, idx) => {
-                const imgHtml = o.image && o.image.trim() !== ""
-                    ? `<img src="${o.image}" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><span class="offer-placeholder-icon" style="display:none;">🧴</span>`
+                const displayImage = o.sheetImage || o.image || "";
+                const fallbackImage = o.image || "";
+                const imgHtml = displayImage
+                    ? `<img src="${displayImage}" data-fallback="${fallbackImage}" alt="" onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){this.src=this.dataset.fallback;}else{this.style.display='none';this.nextElementSibling.style.display='block';}"><span class="offer-placeholder-icon" style="display:none;">🧴</span>`
                     : `<span class="offer-placeholder-icon">🧴</span>`;
                 const oldPriceHtml = o.oldPrice && o.oldPrice.trim() !== ""
                     ? `<span class="offer-old-price">${o.oldPrice}</span>`
@@ -1380,15 +1412,22 @@
             }
         }
 
-        function saveGeneralSettings() {
+        async function saveGeneralSettings() {
             appData.googleSheetUrl = document.getElementById('googleSheetUrlInput').value.trim();
             appData.mainPhone = document.getElementById('mainPhoneInput').value.trim() || "201001661731";
             appData.adminPass = document.getElementById('adminPassInput').value.trim() || "2026";
             saveDataToStorage();
             if (appData.googleSheetUrl) {
-                fetchOffersFromGoogleSheet(appData.googleSheetUrl);
+                const result = await fetchOffersFromGoogleSheet(appData.googleSheetUrl);
+                if (result.ok) {
+                    try { localStorage.setItem('alomran_pharmacy_data', JSON.stringify(appData)); } catch (e) {}
+                    alert("تم حفظ الإعدادات وتحديث صور المنتجات. بيانات العروض والأسعار والخصومات كما هي.");
+                } else {
+                    alert("تم حفظ الإعدادات، لكن تعذر تحميل الصور. راجع رسالة الحالة أسفل رابط Google Sheets.");
+                }
+            } else {
+                alert("تم حفظ الإعدادات. لم يتم تحديد رابط لصور Google Sheets.");
             }
-            alert("تم حفظ الإعدادات. يجري تحميل صور العروض من Google Sheets فقط، مع الاحتفاظ بأسماء المنتجات وأسعارها من البرنامج.");
         }
 
         function exportUpdatedHTML() {
