@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>صيدليات آل عمران - خدماتك الدوائية في مكان واحد</title>
+    <style>
+        :root {
+            --primary: #00897b;
+            --primary-dark: #00695c;
+            --secondary: #e0f2f1;
+            --accent: #ff7043;
+            --bg: #f4f7f6;
+            --text: #263238;
+            --white: #ffffff;
+            --danger: #e53935;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 85px;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            padding: 20px 15px 32px;
+            border-bottom-left-radius: 25px;
+            border-bottom-right-radius: 25px;
+            box-shadow: 0 4px 12px rgba(0, 137, 123, 0.2);
+            text-align: center;
+            position: relative;
+        }
+        .header-actions {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            display: flex;
+            gap: 8px;
+        }
+        .settings-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: var(--white);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .logo-icon {
+            background: var(--white);
+            color: var(--primary);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+        }
+        header h1 {
+            font-size: 22px;
+            font-weight: 800;
+        }
+        header p {
+            font-size: 13px;
+            opacity: 0.92;
+        }
+        .container {
+            max-width: 500px;
+            margin: -18px auto 0;
+            padding: 0 15px;
+        }
+        .prescription-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+            border-right: 5px solid var(--accent);
+            gap: 10px;
+        }
+        .prescription-text h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .prescription-text p {
+            font-size: 12px;
+            color: #607d8b;
+        }
+        .btn-accent {
+            background: var(--accent);
+            color: var(--white);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 3px 8px rgba(255, 112, 67, 0.3);
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sync-status {
+            font-size: 11px;
+            font-weight: 600;
+            color: #2e7d32;
+            background: #e8f5e9;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        .service-box {
+            background: var(--white);
+            padding: 16px 10px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 1px solid #eef2f1;
+        }
+        .service-box:active {
+            transform: scale(0.96);
+        }
+        .service-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: inline-block;
+            background: var(--secondary);
+            width: 54px;
+            height: 54px;
+            line-height: 54px;
+            border-radius: 50%;
+        }
+        .service-box h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .service-box span {
+            font-size: 11px;
+            color: #78909c;
+            display: block;
+        }
+        .offers-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .offers-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .offer-card {
+            min-width: 170px;
+            max-width: 170px;
+            background: var(--white);
+            border-radius: 14px;
+            padding: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            text-align: center;
+            border: 1px solid #f0f4f3;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .offer-img-wrap {
+            width: 100%;
+            height: 105px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f9fbfb;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .offer-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .offer-placeholder-icon {
+            font-size: 38px;
+            color: var(--primary);
+        }
+        .offer-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: #e53935;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+        .offer-card h4 {
+            font-size: 13px;
+            margin-bottom: 6px;
+            line-height: 1.3;
+            height: 34px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .price-row {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .offer-old-price {
+            text-decoration: line-through;
+            color: #90a4ae;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .offer-price {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 15px;
+        }
+        .btn-small {
+            background: var(--secondary);
+            color: var(--primary-dark);
+            border: none;
+            width: 100%;
+            padding: 7px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 1000;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--white);
+            width: 100%;
+            max-width: 500px;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 20px;
+            max-height: 88vh;
+            overflow-y: auto;
+            animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .modal-header h3 {
+            font-size: 16px;
+            color: var(--primary-dark);
+        }
+        .close-btn {
+            background: #f5f5f5;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #455a64;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cfd8dc;
+            border-radius: 10px;
+            font-size: 13px;
+            outline: none;
+            background: #fff;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+        }
+        .rx-box {
+            border: 2px dashed var(--primary);
+            background: #f1f8f7;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        .rx-preview {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 8px;
+            margin-top: 8px;
+            display: none;
+        }
+        .btn-gps {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px dashed #1565c0;
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 6px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        .btn-submit {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+        .branch-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #fafafa;
+        }
+        .branch-card.nearest {
+            border: 2px solid var(--primary);
+            background: #e0f2f1;
+        }
+        .nearest-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+        .branch-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text);
+        }
+        .branch-address {
+            font-size: 12px;
+            color: #546e7a;
+            margin: 4px 0 8px;
+        }
+        .branch-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-map {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            flex: 1;
+            text-align: center;
+            text-decoration: none;
+        }
+        .btn-wa-branch {
+            background: #25d366;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 15px;
+            background: #f0f4f3;
+            padding: 4px;
+            border-radius: 12px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 8px 4px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #546e7a;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: var(--white);
+            color: var(--primary-dark);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+        .tab-pane {
+            display: none;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+        .admin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9fbfb;
+            border: 1px solid #e0e6e5;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+        .admin-item-info {
+            font-size: 12px;
+            flex: 1;
+        }
+        .admin-item-info strong {
+            display: block;
+            font-size: 13px;
+            color: var(--text);
+        }
+        .btn-del {
+            background: #ffebee;
+            color: var(--danger);
+            border: 1px solid #ffcdd2;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .helper-box {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            color: #6d4c41;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .qr-container {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .qr-frame {
+            display: inline-block;
+            padding: 12px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin: 12px 0;
+        }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--white);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+            z-index: 900;
+        }
+        .nav-item {
+            text-align: center;
+            color: #78909c;
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .nav-item span {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-actions">
+            <button type="button" class="settings-btn" onclick="openQrModal()" title="باركود التطبيق">📱</button>
+            <button type="button" class="settings-btn" onclick="openSettingsAuth()" title="إعدادات الإدارة">⚙️</button>
+        </div>
+        <div class="logo-area">
+            <div class="logo-icon">✚</div>
+            <h1 id="pharmacyTitle">صيدليات آل عمران</h1>
+        </div>
+        <p>سلسلة صيدليات متكاملة وتوصيل سريع لباب منزلك 24 ساعة</p>
+    </header>
+
+    <div class="container">
+        <div class="prescription-card">
+            <div class="prescription-text">
+                <h2>📸 اطلب بالروشتة أو الدواء</h2>
+                <p>صوّر الروشتة أو علبة الدواء وأرسلها لأقرب فرع</p>
+            </div>
+            <button type="button" class="btn-accent" onclick="openModal('rxModal')">اطلب الآن</button>
+        </div>
+
+        <div class="section-title"><span>🩺 خدمات الصيدلية السريعة</span></div>
+        <div class="services-grid">
+            <div class="service-box" onclick="openModal('drugModal')">
+                <div class="service-icon">💊</div>
+                <h3>استفسار عن دواء</h3>
+                <span>معرفة التوافر والسعر</span>
+            </div>
+            <div class="service-box" onclick="openModal('deliveryModal')">
+                <div class="service-icon">🛵</div>
+                <h3>اطلب دليفري</h3>
+                <span>توصيل سريع لموقعك</span>
+            </div>
+            <div class="service-box" onclick="openModal('doctorModal')">
+                <div class="service-icon">👨‍⚕️</div>
+                <h3>تواصل مع الطبيب</h3>
+                <span>استشارة طبية وصيدلانية</span>
+            </div>
+            <div class="service-box" onclick="openModal('branchesModal')">
+                <div class="service-icon">📍</div>
+                <h3>فروعنا والأقرب لك</h3>
+                <span>تحديد أقرب فرع بالخريطة</span>
+            </div>
+        </div>
+
+        <div class="section-title">
+            <span>🎁 عروض العناية والجمال</span>
+            <span class="sync-status" id="sheetSyncBadge" style="display:none;">متصل بجوجل شيت</span>
+        </div>
+        <div class="offers-scroll" id="offersContainer"></div>
+    </div>
+
+    <div class="modal" id="rxModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📸 طلب دواء أو إرسال روشتة</h3>
+                <button type="button" class="close-btn" onclick="closeModal('rxModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>اختر الفرع الأقرب إليك</label>
+                <select id="rxBranchSelect"></select>
+            </div>
+            <div class="form-group">
+                <label>الاسم بالكامل</label>
+                <input type="text" id="rxCustName" placeholder="اكتب اسمك">
+            </div>
+            <div class="form-group">
+                <label>صورة الروشتة أو علبة الدواء</label>
+                <div class="rx-box" onclick="document.getElementById('rxFileInput').click()">
+                    <span style="font-size:13px; font-weight:700; color:#00695c;">📷 اضغط لاختيار صورة من الهاتف أو التصوير</span>
+                    <input type="file" id="rxFileInput" accept="image/*" style="display:none;" onchange="handleRxPreview(this)">
+                    <img id="rxPreviewImg" class="rx-preview" alt="معاينة الروشتة">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>ملاحظات أو أسماء الأدوية (اختياري)</label>
+                <textarea id="rxNotes" rows="2" placeholder="اكتب اسم الدواء أو العنوان في حال التوصيل..."></textarea>
+            </div>
+            <button type="button" class="btn-submit" onclick="submitRxOrder()">💬 إرسال الطلب عبر واتساب</button>
+        </div>
+    </div>
+
+    <div class="modal" id="qrModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📱 باركود فتح التطبيق</h3>
+                <button type="button" class="close-btn" onclick="closeModal('qrModal')">×</button>
+            </div>
+            <div class="qr-container">
+                <p style="font-size:13px; color:#546e7a;">امسح الباركود بكاميرا الهاتف لفتح تطبيق صيدليات آل عمران مباشرة</p>
+                <div class="qr-frame">
+                    <img id="qrImage" width="210" height="210" alt="باركود التطبيق">
+                </div>
+                <p id="qrUrlLabel" style="font-size:11px; color:#78909c; word-break:break-all; margin-bottom:12px;"></p>
+                <button type="button" class="btn-submit" onclick="downloadQrImage()">⬇️ تحميل صورة الباركود للطباعة</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="branchesModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📍 فروع صيدليات آل عمران</h3>
+                <button type="button" class="close-btn" onclick="closeModal('branchesModal')">×</button>
+            </div>
+            <button type="button" class="btn-gps" id="findNearestBtn" onclick="findNearestBranch()">🎯 اضغط لتحديد أقرب فرع لموقعك الحالي</button>
+            <div id="branchesList"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="drugModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>💊 استفسار عن توفر وسعر دواء</h3>
+                <button type="button" class="close-btn" onclick="closeModal('drugModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>اختر الفرع الأقرب إليك</label>
+                <select id="drugBranchSelect"></select>
+            </div>
+            <div class="form-group">
+                <label>اسم الدواء أو المادة الفعالة</label>
+                <input type="text" id="drugName" placeholder="مثال: بنادول إكسترا / أوجمنتين 1 جم">
+            </div>
+            <div class="form-group">
+                <label>التركيز أو الشكل الدوائي</label>
+                <select id="drugForm">
+                    <option value="أقراص / كبسولات">أقراص / كبسولات</option>
+                    <option value="شراب">شراب</option>
+                    <option value="حقن / أمبولات">حقن / أمبولات</option>
+                    <option value="كريم / مرهم">كريم / مرهم</option>
+                    <option value="أخرى">أخرى</option>
+                </select>
+            </div>
+            <button type="button" class="btn-submit" onclick="submitDrugQuery()">إرسال الاستفسار عبر واتساب</button>
+        </div>
+    </div>
+
+    <div class="modal" id="deliveryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🛵 طلب توصيل للمنزل (دليفري)</h3>
+                <button type="button" class="close-btn" onclick="closeModal('deliveryModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>الفرع المطلوب التوصيل منه</label>
+                <select id="deliveryBranchSelect"></select>
+            </div>
+            <div class="form-group">
+                <label>الاسم بالكامل</label>
+                <input type="text" id="custName" placeholder="اكتب اسمك">
+            </div>
+            <div class="form-group">
+                <label>الأدوية أو الطلبات المطلوبة</label>
+                <textarea id="orderDetails" rows="2" placeholder="اكتب أسماء الأدوية أو المستلزمات المطلوبة..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>العنوان بالتفصيل</label>
+                <input type="text" id="custAddress" placeholder="الشارع / رقم العمارة / علامة مميزة">
+                <button type="button" class="btn-gps" id="gpsBtn" onclick="getLocation()">📍 إرفاق موقعي الحالي تلقائياً (GPS)</button>
+            </div>
+            <button type="button" class="btn-submit" onclick="submitDelivery()">تأكيد وإرسال الطلب للفرع</button>
+        </div>
+    </div>
+
+    <div class="modal" id="doctorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>👨‍⚕️ استشارة طبية / تواصل مع الطبيب</h3>
+                <button type="button" class="close-btn" onclick="closeModal('doctorModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>التخصص المطلوب</label>
+                <select id="docSpecialty">
+                    <option value="صيدلي إكلينيكي (استشارة دوائية)">صيدلي إكلينيكي (استشارة دوائية)</option>
+                    <option value="طبيب باطنة">طبيب باطنة</option>
+                    <option value="طبيب أطفال">طبيب أطفال</option>
+                    <option value="طبيب جلدية وتجميل">طبيب جلدية وتجميل</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>اشرح الحالة أو سؤالك باختصار</label>
+                <textarea id="docQuestion" rows="3" placeholder="اكتب الأعراض أو الاستفسار الطبي..."></textarea>
+            </div>
+            <button type="button" class="btn-submit" onclick="submitDoctorQuery()">بدء المحادثة مع الطبيب</button>
+        </div>
+    </div>
+
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚙️ لوحة إعدادات الصيدلية</h3>
+                <button type="button" class="close-btn" onclick="closeModal('settingsModal')">×</button>
+            </div>
+
+            <div class="tabs">
+                <button type="button" class="tab-btn active" onclick="switchTab('tabOffers', this)">🎁 العروض</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tabBranches', this)">📍 الفروع</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tabSheet', this)">📊 جوجل شيت</button>
+            </div>
+
+            <div class="tab-pane active" id="tabOffers">
+                <div class="form-group">
+                    <label>اسم المنتج / العرض</label>
+                    <input type="text" id="newOfferTitle" placeholder="مثال: غسول لاروش بوزيه 200 مل">
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>السعر قبل الخصم</label>
+                        <input type="text" id="newOfferOldPrice" placeholder="مثال: 450 ج.م">
+                    </div>
+                    <div class="form-group">
+                        <label>السعر بعد الخصم</label>
+                        <input type="text" id="newOfferPrice" placeholder="مثال: 350 ج.م">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>شارة الخصم</label>
+                        <input type="text" id="newOfferBadge" placeholder="مثال: خصم 25%">
+                    </div>
+                    <div class="form-group">
+                        <label>رابط صورة المنتج (اختياري)</label>
+                        <input type="url" id="newOfferImage" placeholder="https://example.com/product.jpg">
+                    </div>
+                </div>
+                <button type="button" class="btn-submit" onclick="addOffer()">➕ إضافة العرض</button>
+                <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+                <div class="section-title" style="font-size:14px;">العروض الحالية (حذف / إدارة):</div>
+                <div id="adminOffersList"></div>
+            </div>
+
+            <div class="tab-pane" id="tabBranches">
+                <div class="form-group">
+                    <label>اسم الفرع</label>
+                    <input type="text" id="newBranchName" placeholder="مثال: فرع السلام - شارع النيل">
+                </div>
+                <div class="form-group">
+                    <label>العنوان ومواعيد العمل</label>
+                    <input type="text" id="newBranchAddress" placeholder="مثال: أمام المستشفى العام - 24 ساعة">
+                </div>
+                <div class="form-group">
+                    <label>رقم واتساب الفرع (بالكود الدولي)</label>
+                    <input type="text" id="newBranchPhone" placeholder="مثال: 201001234567">
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>خط العرض (Latitude)</label>
+                        <input type="number" step="any" id="newBranchLat" placeholder="29.9668">
+                    </div>
+                    <div class="form-group">
+                        <label>خط الطول (Longitude)</label>
+                        <input type="number" step="any" id="newBranchLng" placeholder="32.5498">
+                    </div>
+                </div>
+                <button type="button" class="btn-gps" onclick="fillCurrentBranchGPS()">📍 التقاط إحداثيات موقعي الحالي لهذا الفرع</button>
+                <button type="button" class="btn-submit" onclick="addBranch()">➕ إضافة الفرع</button>
+                <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+                <div class="section-title" style="font-size:14px;">الفروع المسجلة:</div>
+                <div id="adminBranchesList"></div>
+            </div>
+
+            <div class="tab-pane" id="tabSheet">
+                <div class="helper-box">
+                    <strong>طريقة ربط العروض بملف Google Sheets:</strong><br>
+                    1. أنشئ جدولاً به 5 أعمدة بالترتيب: <b>الشارة | اسم المنتج | السعر قبل الخصم | السعر بعد الخصم | رابط الصورة</b>.<br>
+                    2. من قائمة <b>ملف (File)</b> اختر <b>مشاركة (Share)</b> ثم <b>النشر على الويب (Publish to web)</b>.<br>
+                    3. اختر صيغة <b>CSV</b> واضغط نشر، ثم انسخ الرابط وضعه بالأسفل.
+                </div>
+                <div class="form-group">
+                    <label>رابط Google Sheet (صيغة CSV)</label>
+                    <input type="url" id="googleSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv">
+                </div>
+                <div class="form-group">
+                    <label>رقم واتساب الإدارة / الخط الساخن</label>
+                    <input type="text" id="mainPhoneInput" placeholder="201001661731">
+                </div>
+                <div class="form-group">
+                    <label>كلمة مرور الإعدادات (الافتراضية: 2026)</label>
+                    <input type="text" id="adminPassInput" placeholder="2026">
+                </div>
+                <button type="button" class="btn-submit" onclick="saveGeneralSettings()">💾 حفظ وتحديث البيانات</button>
+                <button type="button" class="btn-gps" style="margin-top:10px;" onclick="exportUpdatedHTML()">⬇️ تصدير نسخة HTML محدثة بالبيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔒 دخول إعدادات الإدارة</h3>
+                <button type="button" class="close-btn" onclick="closeModal('authModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>أدخل كلمة المرور (الافتراضية: 2026)</label>
+                <input type="password" id="authPassField" placeholder="****">
+            </div>
+            <button type="button" class="btn-submit" onclick="verifySettingsPass()">دخول</button>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a class="nav-item active" onclick="closeAllModals(); window.scrollTo({top:0, behavior:'smooth'})"><span>🏠</span>الرئيسية</a>
+        <a class="nav-item" onclick="openModal('drugModal')"><span>🔍</span>بحث دواء</a>
+        <a class="nav-item" onclick="openModal('deliveryModal')"><span>🛵</span>دليفري</a>
+        <a class="nav-item" onclick="openModal('branchesModal')"><span>📍</span>فروعنا</a>
+    </nav>
+
+    <script>
+        const DEFAULT_DATA = {
+            mainPhone: "201001661731",
+            adminPass: "2026",
+            googleSheetUrl: "",
+            offers: [
+                {
+                    badge: "خصم 25%",
+                    title: "غسول للبشرة الدهنية 200 مل",
+                    oldPrice: "250 ج.م",
+                    price: "185 ج.م",
+                    image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=400&q=80"
+                },
+                {
+                    badge: "عرض خاص",
+                    title: "مجموعة فيتامينات ومقويات مناعة",
+                    oldPrice: "310 ج.م",
+                    price: "240 ج.م",
+                    image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=400&q=80"
+                },
+                {
+                    badge: "وفر 100 ج.م",
+                    title: "واقي شمس SPF 50 للبشرة الحساسة",
+                    oldPrice: "420 ج.م",
+                    price: "320 ج.م",
+                    image: "https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=400&q=80"
+                }
+            ],
+            branches: [
+                {
+                    id: 1,
+                    name: "الفرع الرئيسي - شارع الجيش",
+                    address: "شارع الجيش، بجوار البنك الأهلي - يعمل 24 ساعة",
+                    phone: "201001661731",
+                    lat: 29.9668,
+                    lng: 32.5498
+                },
+                {
+                    id: 2,
+                    name: "فرع حي فيصل - الميدان الرئيسي",
+                    address: "ميدان فيصل، أمام محطة الحافلات - يعمل 24 ساعة",
+                    phone: "201001661731",
+                    lat: 29.9850,
+                    lng: 32.5150
+                },
+                {
+                    id: 3,
+                    name: "فرع بورتوفيق - الكورنيش",
+                    address: "طريق الكورنيش، برج الأطباء - من 9 ص إلى 2 ص",
+                    phone: "201001661731",
+                    lat: 29.9420,
+                    lng: 32.5650
+                }
+            ]
+        };
+
+        let appData;
+        try {
+            const saved = localStorage.getItem('alomran_pharmacy_data');
+            appData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+        } catch (e) {
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+        let userGPSLink = "";
+        let hasRxSelected = false;
+
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem('alomran_pharmacy_data', JSON.stringify(appData));
+            } catch (e) {}
+            refreshUI();
+        }
+
+        function refreshUI() {
+            renderOffers();
+            populateBranchSelects();
+            renderBranches(appData.branches);
+            renderAdminLists();
+            const sheetInp = document.getElementById('googleSheetUrlInput');
+            const phoneInp = document.getElementById('mainPhoneInput');
+            const passInp = document.getElementById('adminPassInput');
+            if (sheetInp) sheetInp.value = appData.googleSheetUrl || "";
+            if (phoneInp) phoneInp.value = appData.mainPhone || "";
+            if (passInp) passInp.value = appData.adminPass || "2026";
+        }
+
+        async function fetchOffersFromGoogleSheet(url) {
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) return;
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+                const sheetOffers = [];
+                for (let i = 1; i < rows.length; i++) {
+                    const r = rows[i];
+                    if (r.length >= 3 && r[1] && r[1].trim() !== "") {
+                        if (r.length >= 4 && r[3] && r[3].trim() !== "" && !r[3].trim().startsWith("http")) {
+                            sheetOffers.push({
+                                badge: r[0] ? r[0].trim() : "عرض خاص",
+                                title: r[1].trim(),
+                                oldPrice: r[2] ? r[2].trim() : "",
+                                price: r[3].trim(),
+                                image: r[4] ? r[4].trim() : ""
+                            });
+                        } else {
+                            sheetOffers.push({
+                                badge: r[0] ? r[0].trim() : "عرض خاص",
+                                title: r[1].trim(),
+                                oldPrice: "",
+                                price: r[2].trim(),
+                                image: r[3] ? r[3].trim() : ""
+                            });
+                        }
+                    }
+                }
+                if (sheetOffers.length > 0) {
+                    appData.offers = sheetOffers;
+                    const badgeEl = document.getElementById('sheetSyncBadge');
+                    if (badgeEl) badgeEl.style.display = "inline-block";
+                    renderOffers();
+                    renderAdminLists();
+                }
+            } catch (err) {
+                console.log("Sheet fetch error:", err);
+            }
+        }
+
+        function parseCSV(text) {
+            const lines = text.split(/?
+/);
+            return lines.map(line => {
+                const result = [];
+                let current = '';
+                let inQuotes = false;
+                for (let i = 0; i < line.length; i++) {
+                    const char = line[i];
+                    if (char === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (char === ',' && !inQuotes) {
+                        result.push(current);
+                        current = '';
+                    } else {
+                        current += char;
+                    }
+                }
+                result.push(current);
+                return result;
+            });
+        }
+
+        function renderOffers() {
+            const container = document.getElementById('offersContainer');
+            if (!container) return;
+            if (!appData.offers || appData.offers.length === 0) {
+                container.innerHTML = '<p style="font-size:13px; color:#78909c;">لا توجد عروض متاحة حالياً.</p>';
+                return;
+            }
+            container.innerHTML = appData.offers.map((o, idx) => {
+                const imgHtml = o.image && o.image.trim() !== ""
+                    ? `<img src="${o.image}" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><span class="offer-placeholder-icon" style="display:none;">🧴</span>`
+                    : `<span class="offer-placeholder-icon">🧴</span>`;
+                const oldPriceHtml = o.oldPrice && o.oldPrice.trim() !== ""
+                    ? `<span class="offer-old-price">${o.oldPrice}</span>`
+                    : '';
+                return `
+                    <div class="offer-card">
+                        <div class="offer-img-wrap">
+                            ${o.badge ? `<span class="offer-badge">${o.badge}</span>` : ''}
+                            ${imgHtml}
+                        </div>
+                        <h4>${o.title}</h4>
+                        <div class="price-row">
+                            ${oldPriceHtml}
+                            <span class="offer-price">${o.price}</span>
+                        </div>
+                        <button type="button" class="btn-small" onclick="orderOffer(${idx})">اطلب العرض</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function orderOffer(idx) {
+            const o = appData.offers[idx];
+            if (!o) return;
+            const oldTxt = o.oldPrice ? ` (بدلاً من ${o.oldPrice})` : '';
+            sendDirectWhatsApp(`السلام عليكم صيدليات آل عمران، أرغب في طلب عرض: ${o.title} بسعر ${o.price}${oldTxt}`, appData.mainPhone);
+        }
+
+        function populateBranchSelects() {
+            ['rxBranchSelect', 'drugBranchSelect', 'deliveryBranchSelect'].forEach(selectId => {
+                const el = document.getElementById(selectId);
+                if (el) {
+                    el.innerHTML = appData.branches.map(b => `<option value="${b.phone}">${b.name}</option>`).join('');
+                }
+            });
+        }
+
+        function renderBranches(list, nearestId = null) {
+            const container = document.getElementById('branchesList');
+            if (!container) return;
+            container.innerHTML = list.map(b => {
+                const isNearest = (b.id === nearestId);
+                const distanceText = b.distance !== undefined ? ` (يبعد ${b.distance.toFixed(1)} كم)` : "";
+                const mapUrl = `https://www.google.com/maps?q=${b.lat},${b.lng}`;
+                return `
+                    <div class="branch-card ${isNearest ? 'nearest' : ''}">
+                        ${isNearest ? `<div class="nearest-badge">⭐ الأقرب لموقعك الحالي ${distanceText}</div>` : ''}
+                        <div class="branch-title">${b.name} ${!isNearest && distanceText ? distanceText : ''}</div>
+                        <div class="branch-address">📍 ${b.address}</div>
+                        <div class="branch-actions">
+                            <a href="${mapUrl}" target="_blank" class="btn-map">🗺️ الاتجاهات على الخريطة</a>
+                            <button type="button" class="btn-wa-branch" onclick="contactBranch('${b.phone}', '${b.name.replace(/'/g, "")}')">💬 واتساب الفرع</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function contactBranch(phone, name) {
+            sendDirectWhatsApp(`السلام عليكم ${name} - صيدليات آل عمران، أرغب في الاستفسار:`, phone);
+        }
+
+        function handleRxPreview(input) {
+            const img = document.getElementById('rxPreviewImg');
+            if (input.files && input.files[0]) {
+                hasRxSelected = true;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    img.style.display = 'inline-block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function submitRxOrder() {
+            const branchPhone = document.getElementById('rxBranchSelect').value || appData.mainPhone;
+            const name = document.getElementById('rxCustName').value.trim();
+            const notes = document.getElementById('rxNotes').value.trim();
+            if (!hasRxSelected && !notes) {
+                alert("يرجى اختيار صورة الروشتة أو كتابة اسم الدواء المطلوب.");
+                return;
+            }
+            let msg = `السلام عليكم صيدليات آل عمران، طلب روشتة / دواء:
+`;
+            if (name) msg += `الاسم: ${name}
+`;
+            if (notes) msg += `التفاصيل: ${notes}
+`;
+            if (hasRxSelected) msg += `📸 مرفق صورة الروشتة (سأرسلها في المحادثة الآن).`;
+            sendDirectWhatsApp(msg, branchPhone);
+            closeModal('rxModal');
+        }
+
+        function submitDrugQuery() {
+            const phone = document.getElementById('drugBranchSelect').value || appData.mainPhone;
+            const drug = document.getElementById('drugName').value.trim();
+            const form = document.getElementById('drugForm').value;
+            if (!drug) {
+                alert("يرجى كتابة اسم الدواء.");
+                return;
+            }
+            sendDirectWhatsApp(`السلام عليكم صيدليات آل عمران، استفسار عن دواء:
+الاسم: ${drug}
+الشكل الدوائي: ${form}`, phone);
+            closeModal('drugModal');
+        }
+
+        function getLocation() {
+            const btn = document.getElementById('gpsBtn');
+            if (!navigator.geolocation) {
+                alert("المتصفح لا يدعم تحديد الموقع.");
+                return;
+            }
+            btn.textContent = "⏳ جاري تحديد موقعك...";
+            navigator.geolocation.getCurrentPosition(pos => {
+                userGPSLink = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+                btn.textContent = "✅ تم إرفاق موقعك بنجاح!";
+            }, () => {
+                btn.textContent = "❌ تعذر تحديد الموقع، يرجى تفعيل GPS";
+            });
+        }
+
+        function submitDelivery() {
+            const phone = document.getElementById('deliveryBranchSelect').value || appData.mainPhone;
+            const name = document.getElementById('custName').value.trim();
+            const details = document.getElementById('orderDetails').value.trim();
+            const address = document.getElementById('custAddress').value.trim();
+            if (!details) {
+                alert("يرجى كتابة الطلبات المطلوبة.");
+                return;
+            }
+            let msg = `السلام عليكم صيدليات آل عمران، طلب دليفري جديد:
+`;
+            msg += `الاسم: ${name || 'غير محدد'}
+`;
+            msg += `الطلبات: ${details}
+`;
+            msg += `العنوان: ${address || 'حسب الموقع المرفق'}
+`;
+            if (userGPSLink) msg += `رابط الموقع: ${userGPSLink}`;
+            sendDirectWhatsApp(msg, phone);
+            closeModal('deliveryModal');
+        }
+
+        function submitDoctorQuery() {
+            const spec = document.getElementById('docSpecialty').value;
+            const q = document.getElementById('docQuestion').value.trim();
+            if (!q) {
+                alert("يرجى كتابة سؤالك أو الحالة.");
+                return;
+            }
+            sendDirectWhatsApp(`السلام عليكم صيدليات آل عمران، استشارة طبية:
+التخصص: ${spec}
+السؤال: ${q}`, appData.mainPhone);
+            closeModal('doctorModal');
+        }
+
+        function findNearestBranch() {
+            const btn = document.getElementById('findNearestBtn');
+            if (!navigator.geolocation) {
+                alert("المتصفح لا يدعم تحديد الموقع.");
+                return;
+            }
+            btn.textContent = "⏳ جاري حساب المسافات لأقرب فرع...";
+            navigator.geolocation.getCurrentPosition(pos => {
+                const uLat = pos.coords.latitude;
+                const uLng = pos.coords.longitude;
+                const withDist = appData.branches.map(b => {
+                    const d = calcDistanceKm(uLat, uLng, b.lat, b.lng);
+                    return { ...b, distance: d };
+                }).sort((a, b) => a.distance - b.distance);
+                renderBranches(withDist, withDist[0] ? withDist[0].id : null);
+                btn.textContent = `✅ تم تحديد أقرب فرع: ${withDist[0].name}`;
+            }, () => {
+                btn.textContent = "❌ تعذر الوصول للموقع، فعّل GPS وحاول مجدداً";
+            });
+        }
+
+        function calcDistanceKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        function sendDirectWhatsApp(text, phone) {
+            const cleanPhone = (phone || appData.mainPhone || "201001661731").replace(/[^0-9]/g, '');
+            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function openQrModal() {
+            const url = window.location.href;
+            document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+            document.getElementById('qrUrlLabel').textContent = url;
+            openModal('qrModal');
+        }
+
+        async function downloadQrImage() {
+            const src = document.getElementById('qrImage').src;
+            try {
+                const res = await fetch(src);
+                const blob = await res.blob();
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'alomran-pharmacy-qr.png';
+                a.click();
+            } catch (e) {
+                window.open(src, '_blank');
+            }
+        }
+
+        function openSettingsAuth() {
+            document.getElementById('authPassField').value = '';
+            openModal('authModal');
+        }
+
+        function verifySettingsPass() {
+            const entered = document.getElementById('authPassField').value;
+            if (entered === (appData.adminPass || "2026")) {
+                closeModal('authModal');
+                refreshUI();
+                openModal('settingsModal');
+            } else {
+                alert("كلمة المرور غير صحيحة!");
+            }
+        }
+
+        function switchTab(tabId, btnEl) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnEl.classList.add('active');
+        }
+
+        function addOffer() {
+            const title = document.getElementById('newOfferTitle').value.trim();
+            const oldPrice = document.getElementById('newOfferOldPrice').value.trim();
+            const price = document.getElementById('newOfferPrice').value.trim();
+            const badge = document.getElementById('newOfferBadge').value.trim();
+            const image = document.getElementById('newOfferImage').value.trim();
+
+            if (!title || !price) {
+                alert("يرجى إدخال اسم المنتج والسعر بعد الخصم.");
+                return;
+            }
+            appData.offers.unshift({ badge, title, oldPrice, price, image });
+            saveDataToStorage();
+            document.getElementById('newOfferTitle').value = '';
+            document.getElementById('newOfferOldPrice').value = '';
+            document.getElementById('newOfferPrice').value = '';
+            document.getElementById('newOfferBadge').value = '';
+            document.getElementById('newOfferImage').value = '';
+            alert("تمت إضافة العرض بنجاح!");
+        }
+
+        function deleteOffer(idx) {
+            if (confirm("هل تريد حذف هذا العرض؟")) {
+                appData.offers.splice(idx, 1);
+                saveDataToStorage();
+            }
+        }
+
+        function fillCurrentBranchGPS() {
+            if (!navigator.geolocation) {
+                alert("المتصفح لا يدعم GPS.");
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(pos => {
+                document.getElementById('newBranchLat').value = pos.coords.latitude.toFixed(6);
+                document.getElementById('newBranchLng').value = pos.coords.longitude.toFixed(6);
+            }, () => alert("تعذر التقاط الإحداثيات."));
+        }
+
+        function addBranch() {
+            const name = document.getElementById('newBranchName').value.trim();
+            const address = document.getElementById('newBranchAddress').value.trim();
+            const phone = document.getElementById('newBranchPhone').value.trim();
+            const lat = parseFloat(document.getElementById('newBranchLat').value) || 29.9668;
+            const lng = parseFloat(document.getElementById('newBranchLng').value) || 32.5498;
+
+            if (!name || !phone) {
+                alert("يرجى إدخال اسم الفرع ورقم الواتساب.");
+                return;
+            }
+            appData.branches.push({ id: Date.now(), name, address: address || "24 ساعة", phone, lat, lng });
+            saveDataToStorage();
+            document.getElementById('newBranchName').value = '';
+            document.getElementById('newBranchAddress').value = '';
+            document.getElementById('newBranchPhone').value = '';
+            document.getElementById('newBranchLat').value = '';
+            document.getElementById('newBranchLng').value = '';
+            alert("تمت إضافة الفرع بنجاح!");
+        }
+
+        function deleteBranch(idx) {
+            if (confirm("هل تريد حذف هذا الفرع؟")) {
+                appData.branches.splice(idx, 1);
+                saveDataToStorage();
+            }
+        }
+
+        function renderAdminLists() {
+            const offersEl = document.getElementById('adminOffersList');
+            if (offersEl) {
+                offersEl.innerHTML = appData.offers.map((o, i) => `
+                    <div class="admin-item">
+                        <div class="admin-item-info">
+                            <strong>${o.title}</strong>
+                            <span>السعر: ${o.price} ${o.oldPrice ? '(بدلاً من ' + o.oldPrice + ')' : ''}</span>
+                        </div>
+                        <button type="button" class="btn-del" onclick="deleteOffer(${i})">حذف</button>
+                    </div>
+                `).join('');
+            }
+            const branchesEl = document.getElementById('adminBranchesList');
+            if (branchesEl) {
+                branchesEl.innerHTML = appData.branches.map((b, i) => `
+                    <div class="admin-item">
+                        <div class="admin-item-info">
+                            <strong>${b.name}</strong>
+                            <span>${b.phone}</span>
+                        </div>
+                        ${appData.branches.length > 1 ? `<button type="button" class="btn-del" onclick="deleteBranch(${i})">حذف</button>` : ''}
+                    </div>
+                `).join('');
+            }
+        }
+
+        function saveGeneralSettings() {
+            appData.googleSheetUrl = document.getElementById('googleSheetUrlInput').value.trim();
+            appData.mainPhone = document.getElementById('mainPhoneInput').value.trim() || "201001661731";
+            appData.adminPass = document.getElementById('adminPassInput').value.trim() || "2026";
+            saveDataToStorage();
+            if (appData.googleSheetUrl) {
+                fetchOffersFromGoogleSheet(appData.googleSheetUrl);
+            }
+            alert("تم حفظ الإعدادات وتحديث البيانات بنجاح!");
+        }
+
+        function exportUpdatedHTML() {
+            let docHtml = document.documentElement.outerHTML;
+            const updatedDefaultBlock = "const DEFAULT_DATA = " + JSON.stringify(appData, null, 4) + ";";
+            docHtml = docHtml.replace(/const DEFAULT_DATA = \{[\s\S]*?
+        \};/, updatedDefaultBlock);
+            const blob = new Blob(["<!DOCTYPE html>
+" + docHtml], { type: "text/html;charset=utf-8" });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = "index.html";
+            a.click();
+        }
+
+        function openModal(id) {
+            closeAllModals();
+            const el = document.getElementById(id);
+            if (el) el.classList.add('active');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('active');
+        }
+
+        function closeAllModals() {
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+        }
+
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        refreshUI();
+        if (appData.googleSheetUrl) {
+            fetchOffersFromGoogleSheet(appData.googleSheetUrl);
+        }
+    </script>
+</body>
+</html>
