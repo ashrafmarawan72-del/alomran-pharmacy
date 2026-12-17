@@ -156,6 +156,8 @@
             transition: transform 0.2s;
             border: 1px solid #eef2f1;
         }
+        button, .service-box, .nav-item, .rx-box { touch-action: manipulation; }
+        button { -webkit-appearance: none; }
         .service-box:active {
             transform: scale(0.96);
         }
@@ -1008,8 +1010,7 @@
         }
 
         function parseCSV(text) {
-            const lines = text.split(/?
-/);
+            const lines = text.split(/\r?\n/);
             return lines.map(line => {
                 const result = [];
                 let current = '';
@@ -1386,10 +1387,8 @@
         function exportUpdatedHTML() {
             let docHtml = document.documentElement.outerHTML;
             const updatedDefaultBlock = "const DEFAULT_DATA = " + JSON.stringify(appData, null, 4) + ";";
-            docHtml = docHtml.replace(/const DEFAULT_DATA = \{[\s\S]*?
-        \};/, updatedDefaultBlock);
-            const blob = new Blob(["<!DOCTYPE html>
-" + docHtml], { type: "text/html;charset=utf-8" });
+            docHtml = docHtml.replace(/const DEFAULT_DATA = \{[\s\S]*?\n\s*\};/, updatedDefaultBlock);
+            const blob = new Blob(["<!DOCTYPE html>\n" + docHtml], { type: "text/html;charset=utf-8" });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = "index.html";
