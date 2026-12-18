@@ -1023,6 +1023,24 @@
             return value;
         }
 
+        // لا نعتبر الرابط صورة ناجحة إلا بعد أن يتأكد المتصفح من تحميل ملف الصورة نفسه.
+        function verifyImageUrl(url) {
+            return new Promise(resolve => {
+                const img = new Image();
+                let finished = false;
+                const done = ok => {
+                    if (finished) return;
+                    finished = true;
+                    img.onload = img.onerror = null;
+                    resolve(ok);
+                };
+                img.onload = () => done(img.naturalWidth > 0 && img.naturalHeight > 0);
+                img.onerror = () => done(false);
+                img.src = url;
+                setTimeout(() => done(false), 10000);
+            });
+        }
+
         async function fetchOffersFromGoogleSheet(url) {
             const messageEl = document.getElementById("sheetSyncMessage");
             const badgeEl = document.getElementById("sheetSyncBadge");
@@ -1030,14 +1048,15 @@
                 if (messageEl) messageEl.textContent = "لم يتم تحديد رابط Google Sheets.";
                 return { ok: false, count: 0 };
             }
-            if (messageEl) messageEl.textContent = "⏳ جاري تحميل روابط الصور ومطابقتها...";
+            if (messageEl) messageEl.textContent = "⏳ جاري قراءة الجدول وفحص روابط الصور فعليًا...";
             try {
                 const response = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
                 if (!response.ok) throw new Error("HTTP " + response.status);
-                const rows = parseCSV(await response.text());
-                if (!rows.length) throw new Error("ملف CSV فارغ أو غير مقروء.");
+                const csvText = await response.text();
+                const rows = parseCSV(csvText.replace(/^\uFEFF/, ""));
+                if (rows.length < 2) throw new Error("لم يتم العثور على صفوف بيانات بعد عناوين الأعمدة.");
 
-                // Two columns only: product name, image URL. Never replace program offer data.
+                // العمود الأول اسم المنتج، والثاني رابط الصورة. بيانات الأسعار تظل داخل البرنامج.
                 const imageByName = new Map();
                 for (let i = 1; i < rows.length; i++) {
                     const key = normalizeProductName(rows[i][0] || "");
@@ -1045,25 +1064,39 @@
                     if (key && imageUrl) imageByName.set(key, imageUrl);
                 }
 
-                let matched = 0;
-                (appData.offers || []).forEach(offer => {
-                    const imageUrl = imageByName.get(normalizeProductName(offer.title)) || "";
-                    offer.sheetImage = imageUrl;
-                    if (imageUrl) matched++;
+                const offers = appData.offers || [];
+                const checks = await Promise.all(offers.map(async offer => {
+                    const urlFromSheet = imageByName.get(normalizeProductName(offer.title)) || "";
+                    const valid = urlFromSheet ? await verifyImageUrl(urlFromSheet) : false;
+                    return { offer, url: valid ? urlFromSheet : "", hasMatch: !!urlFromSheet };
+                }));
+
+                let loaded = 0;
+                let matchedButFailed = 0;
+                checks.forEach(item => {
+                    item.offer.sheetImage = item.url;
+                    if (item.url) loaded++;
+                    else if (item.hasMatch) matchedButFailed++;
                 });
 
-                if (badgeEl) badgeEl.style.display = matched ? "inline-block" : "none";
+                if (badgeEl) badgeEl.style.display = loaded ? "inline-block" : "none";
                 if (messageEl) {
-                    messageEl.textContent = matched
-                        ? `✅ تم تحميل ${matched} صورة ومطابقتها مع عروض البرنامج. الأسعار والخصومات لم تتغير.`
-                        : "تم الاتصال بالجدول، لكن لم يتم العثور على صور مطابقة. راجع أسماء المنتجات وروابط الصور.";
+                    if (loaded) {
+                        messageEl.textContent = `✅ تم التحقق من تحميل وعرض ${loaded} صورة بنجاح. الأسعار والخصومات لم تتغير.` +
+                            (matchedButFailed ? ` تعذر فتح ${matchedButFailed} رابط صورة؛ راجع صلاحيات الرابط أو امتداده.` : "");
+                    } else if (matchedButFailed) {
+                        messageEl.textContent = `تم العثور على ${matchedButFailed} رابط مطابق، لكن المتصفح لم يستطع فتح الصور. اجعل الروابط عامة ومباشرة لملفات الصور.`;
+                    } else {
+                        messageEl.textContent = "تمت قراءة الجدول، لكن لم نجد أسماء منتجات مطابقة لعروض البرنامج. راجع تطابق العمود الأول مع أسماء العروض.";
+                    }
                 }
                 renderOffers();
-                return { ok: true, count: matched };
+                try { localStorage.setItem('alomran_pharmacy_data', JSON.stringify(appData)); } catch (e) {}
+                return { ok: true, count: loaded, failed: matchedButFailed };
             } catch (err) {
                 console.warn("Google Sheets image sync error:", err);
                 if (messageEl) messageEl.textContent =
-                    "تعذر تحميل الصور. تأكد من نشر الورقة بصيغة CSV وأن روابط الصور متاحة. وقد يمنع المتصفح الاتصال عند فتح HTML محليًا (CORS).";
+                    "فشل الاتصال بجدول Google Sheets نفسه. تأكد من نشر الورقة للعامة بصيغة CSV، ومن صحة رابط النشر. إذا كنت تفتح الملف من الجهاز مباشرة فقد يمنع المتصفح الاتصال (CORS).";
                 return { ok: false, count: 0, error: err };
             }
         }
@@ -1419,11 +1452,11 @@
             saveDataToStorage();
             if (appData.googleSheetUrl) {
                 const result = await fetchOffersFromGoogleSheet(appData.googleSheetUrl);
-                if (result.ok) {
+                if (result.ok && result.count > 0) {
                     try { localStorage.setItem('alomran_pharmacy_data', JSON.stringify(appData)); } catch (e) {}
-                    alert("تم حفظ الإعدادات وتحديث صور المنتجات. بيانات العروض والأسعار والخصومات كما هي.");
+                    alert(`تم حفظ الإعدادات والتحقق من ظهور ${result.count} صورة بنجاح. بيانات العروض والأسعار والخصومات كما هي.`);
                 } else {
-                    alert("تم حفظ الإعدادات، لكن تعذر تحميل الصور. راجع رسالة الحالة أسفل رابط Google Sheets.");
+                    alert("تم حفظ الإعدادات، لكن لم يتم عرض أي صورة من Google Sheets. اقرأ رسالة التشخيص أسفل رابط الشيت لمعرفة السبب.");
                 }
             } else {
                 alert("تم حفظ الإعدادات. لم يتم تحديد رابط لصور Google Sheets.");
