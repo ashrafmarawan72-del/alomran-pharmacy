@@ -1041,65 +1041,92 @@
             });
         }
 
-        async function fetchOffersFromGoogleSheet(url) {
-            const messageEl = document.getElementById("sheetSyncMessage");
-            const badgeEl = document.getElementById("sheetSyncBadge");
-            if (!url) {
-                if (messageEl) messageEl.textContent = "لم يتم تحديد رابط Google Sheets.";
-                return { ok: false, count: 0 };
-            }
-            if (messageEl) messageEl.textContent = "⏳ جاري قراءة الجدول وفحص روابط الصور فعليًا...";
-            try {
-                const response = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
-                if (!response.ok) throw new Error("HTTP " + response.status);
-                const csvText = await response.text();
-                const rows = parseCSV(csvText.replace(/^\uFEFF/, ""));
-                if (rows.length < 2) throw new Error("لم يتم العثور على صفوف بيانات بعد عناوين الأعمدة.");
+        function normalizeArabicText(str) {
+    return (str || "")
+        .toString()
+        .trim()
+        .toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ");
+}
+function convertToDirectImageUrl(url) {
+    if (!url) return "";
+    url = url.trim();
+    const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=)([a-zA-Z0-9_-]+)/);
+    if (driveMatch && driveMatch[1]) {
+        const host = "lh3." + "googleusercontent" + ".com";
+        return "https://" + host + "/d/" + driveMatch[1];
+    }
+    return url;
+}
+function testImageLoad(url) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = url;
+    });
+}
 
-                // العمود الأول اسم المنتج، والثاني رابط الصورة. بيانات الأسعار تظل داخل البرنامج.
-                const imageByName = new Map();
-                for (let i = 1; i < rows.length; i++) {
-                    const key = normalizeProductName(rows[i][0] || "");
-                    const imageUrl = normalizeImageUrl(rows[i][1] || "");
-                    if (key && imageUrl) imageByName.set(key, imageUrl);
+async function fetchOffersFromGoogleSheet(url) {
+    const messageEl = document.getElementById("sheetSyncMessage");
+    if (!url) {
+        if (messageEl) messageEl.textContent = "لم يتم تحديد رابط Google Sheets.";
+        return { ok: false, count: 0 };
+    }
+    if (messageEl) messageEl.textContent = "⏳ جاري قراءة الجدول وفحص روابط الصور فعليًا...";
+    try {
+        const response = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const csvText = await response.text();
+        const rows = parseCSV(csvText.replace(/^\uFEFF/, ""));
+        if (rows.length < 2) throw new Error("لم يتم العثور على صفوف بيانات بعد عناوين الأعمدة.");
+
+        let loaded = 0;
+        let matchedButFailed = 0;
+
+        for (let i = 1; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row || row.length < 2) continue;
+            const sheetName = normalizeArabicText(row[0]);
+            const rawImgUrl = (row[1] || "").trim();
+            if (!sheetName || !rawImgUrl) continue;
+
+            const directUrl = convertToDirectImageUrl(rawImgUrl);
+            const matchedOffers = appData.offers.filter(o => normalizeArabicText(o.title) === sheetName);
+
+            if (matchedOffers.length > 0) {
+                const isValid = await testImageLoad(directUrl);
+                if (isValid) {
+                    matchedOffers.forEach(o => { o.sheetImage = directUrl; });
+                    loaded++;
+                } else {
+                    matchedButFailed++;
                 }
-
-                const offers = appData.offers || [];
-                const checks = await Promise.all(offers.map(async offer => {
-                    const urlFromSheet = imageByName.get(normalizeProductName(offer.title)) || "";
-                    const valid = urlFromSheet ? await verifyImageUrl(urlFromSheet) : false;
-                    return { offer, url: valid ? urlFromSheet : "", hasMatch: !!urlFromSheet };
-                }));
-
-                let loaded = 0;
-                let matchedButFailed = 0;
-                checks.forEach(item => {
-                    item.offer.sheetImage = item.url;
-                    if (item.url) loaded++;
-                    else if (item.hasMatch) matchedButFailed++;
-                });
-
-                if (badgeEl) badgeEl.style.display = loaded ? "inline-block" : "none";
-                if (messageEl) {
-                    if (loaded) {
-                        messageEl.textContent = `✅ تم التحقق من تحميل وعرض ${loaded} صورة بنجاح. الأسعار والخصومات لم تتغير.` +
-                            (matchedButFailed ? ` تعذر فتح ${matchedButFailed} رابط صورة؛ راجع صلاحيات الرابط أو امتداده.` : "");
-                    } else if (matchedButFailed) {
-                        messageEl.textContent = `تم العثور على ${matchedButFailed} رابط مطابق، لكن المتصفح لم يستطع فتح الصور. اجعل الروابط عامة ومباشرة لملفات الصور.`;
-                    } else {
-                        messageEl.textContent = "تمت قراءة الجدول، لكن لم نجد أسماء منتجات مطابقة لعروض البرنامج. راجع تطابق العمود الأول مع أسماء العروض.";
-                    }
-                }
-                renderOffers();
-                try { localStorage.setItem('alomran_pharmacy_data', JSON.stringify(appData)); } catch (e) {}
-                return { ok: true, count: loaded, failed: matchedButFailed };
-            } catch (err) {
-                console.warn("Google Sheets image sync error:", err);
-                if (messageEl) messageEl.textContent =
-                    "فشل الاتصال بجدول Google Sheets نفسه. تأكد من نشر الورقة للعامة بصيغة CSV، ومن صحة رابط النشر. إذا كنت تفتح الملف من الجهاز مباشرة فقد يمنع المتصفح الاتصال (CORS).";
-                return { ok: false, count: 0, error: err };
             }
         }
+
+        if (messageEl) {
+            if (loaded > 0) {
+                messageEl.textContent = `✅ تم تحديث وعرض ${loaded} صورة بنجاح.`;
+            } else if (matchedButFailed > 0) {
+                messageEl.textContent = `⚠️ تم العثور على ${matchedButFailed} رابط مطابق، لكن المتصفح لم يستطع فتح الصور. تأكد أن مشاركة الصورة في Drive هي (أي شخص لديه الرابط).`;
+            } else {
+                messageEl.textContent = "⚠️ تمت قراءة الجدول، لكن لم نجد أسماء منتجات مطابقة لعروض البرنامج. راجع تطابق العمود الأول مع أسماء العروض.";
+            }
+        }
+        renderOffers();
+        try { localStorage.setItem('alomran_pharmacy_data', JSON.stringify(appData)); } catch (e) {}
+        return { ok: true, count: loaded, failed: matchedButFailed };
+    } catch (err) {
+        console.warn("Google Sheets image sync error:", err);
+        if (messageEl) messageEl.textContent =
+            "❌ فشل الاتصال بجدول Google Sheets نفسه. تأكد من نشر الورقة للعامة بصيغة CSV، وافتح البرنامج من رابط الاستضافة (GitHub Pages).";
+        return { ok: false, count: 0, error: err };
+    }
+}
 
         function renderOffers() {
             const container = document.getElementById('offersContainer');
